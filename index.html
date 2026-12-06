@@ -1,1 +1,172 @@
-<h1>Hello World from phadke.dev</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>phadke.dev</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+    h1 { font-size: 1.25rem; margin: 0; font-family: monospace; color: var(--accent); }
+    .clock { font-family: monospace; color: var(--muted); font-size: 0.9rem; }
+    .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    select, input, textarea, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .search-bar input { flex: 1; }
+    button { cursor: pointer; background: #21262d; }
+    button:hover { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 0.45rem 0.65rem;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>phadke.dev</h1>
+      <div class="clock" id="clock">Loading time...</div>
+    </header>
+
+    <form class="search-bar" id="searchForm">
+      <select id="engine" aria-label="Search engine">
+        <option value="https://google.com">Google</option>
+        <option value="https://github.com">GitHub</option>
+        <option value="https://mozilla.org">MDN</option>
+        <option value="https://youtube.com">YouTube</option>
+      </select>
+      <input type="text" id="query" placeholder="Search (press / to focus)..." autocomplete="off" />
+      <button type="submit">Go</button>
+    </form>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Quick Links</h2>
+        <div class="links">
+          <a href="https://github.com">GitHub</a>
+          <a href="https://cloudflare.com">Cloudflare</a>
+          <a href="https://google.com">Gmail</a>
+          <a href="https://google.com">Calendar</a>
+          <a href="https://ycombinator.com">Hacker News</a>
+          <a href="http://localhost:3000">localhost:3000</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scratchpad</h2>
+        <textarea id="notes" placeholder="Saved locally in your browser..."></textarea>
+      </div>
+    </div>
+
+    <footer>
+      phadke.dev &middot; <a href="https://github.com">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById('clock');
+    function updateClock() {
+      const now = new Date();
+      const local = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const utc = now.toUTCString().slice(17, 22);
+      clockEl.textContent = `${local} Local | ${utc} UTC`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const queryInput = document.getElementById('query');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        queryInput.focus();
+      }
+    });
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = queryInput.value.trim();
+      if (!q) return;
+      const base = document.getElementById('engine').value;
+      window.location.href = base + encodeURIComponent(q);
+    });
+
+    const notes = document.getElementById('notes');
+    notes.value = localStorage.getItem('phadke_notes') || '';
+    notes.addEventListener('input', () => localStorage.setItem('phadke_notes', notes.value));
+  </script>
+</body>
+</html>
