@@ -3,312 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>phadke.dev</title>
+  <title>phadke.dev — terminal</title>
   <style>
     :root {
-      --bg: #eef2ee;
-      --card: #ffffff;
-      --ink: #1e2b24;
-      --muted: #5d6f65;
-      --accent: #2f6f4e;
-      --accent-light: #e2eee7;
-      --border: #d8e2dc;
+      --bg: #0c0d10;
+      --text: #e6e8ec;
+      --muted: #7f8490;
+      --prompt-user: #4ade80;
+      --prompt-path: #60a5fa;
+      --accent: #facc15;
+      --link: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    #screen {
       min-height: 100vh;
-      padding: 2.5rem 1.25rem;
-      font-family: "Georgia", "Times New Roman", serif;
-      background: var(--bg);
-      color: var(--ink);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .shell {
       width: 100%;
-      max-width: 860px;
+      padding: 1.5rem;
+      cursor: text;
     }
-    .topbar {
+    .line {
+      margin: 0 0 0.35rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .user { color: var(--prompt-user); font-weight: 600; }
+    .path { color: var(--prompt-path); font-weight: 600; }
+    a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+    .quick-chips {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .brand {
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      font-size: 1rem;
-    }
-    .progress-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .bento {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 1.5rem;
-    }
-    @media (max-width: 700px) {
-      .bento { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.75rem;
-      box-shadow: 0 10px 30px rgba(30, 43, 36, 0.04);
-    }
-    .label {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 1rem;
-      display: block;
-    }
-    /* Focus Timer */
-    .timer-display {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 3.75rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      margin: 0.5rem 0 1.25rem;
-      letter-spacing: -0.03em;
-    }
-    .controls {
-      display: flex;
-      gap: 0.6rem;
       flex-wrap: wrap;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      gap: 0.5rem;
+      margin: 0.75rem 0 1.25rem;
     }
-    button {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      padding: 0.55rem 1.1rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    button.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    button.primary:hover {
-      opacity: 0.92;
-      color: #ffffff;
-    }
-    /* Quote Box */
-    .quote-box {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-    }
-    blockquote {
-      margin: 0 0 0.6rem;
-      font-size: 1.05rem;
-      line-height: 1.65;
-      font-style: italic;
-      color: var(--ink);
-    }
-    cite {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-style: normal;
+    .chip {
+      background: #16181f;
+      color: var(--text);
+      border: 1px solid #2a2e39;
+      border-radius: 4px;
+      padding: 0.2rem 0.6rem;
+      font: inherit;
       font-size: 0.85rem;
-      color: var(--muted);
+      cursor: pointer;
     }
-    /* Live Reader */
-    .story-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    .chip:hover {
+      border-color: var(--prompt-user);
+      color: var(--prompt-user);
     }
-    .story-list li {
-      padding: 0.85rem 0;
-      border-bottom: 1px solid var(--bg);
-    }
-    .story-list li:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .story-list a {
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 600;
-      font-size: 0.98rem;
-      line-height: 1.4;
-      display: block;
-    }
-    .story-list a:hover {
-      color: var(--accent);
-    }
-    .story-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
+    #command {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
       margin-top: 0.25rem;
+    }
+    .prompt-label {
+      padding-right: 0.6rem;
+      white-space: nowrap;
+    }
+    #input {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      outline: none;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      caret-color: var(--prompt-user);
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="topbar">
-      <span class="brand">phadke.dev</span>
-      <span class="progress-pill" id="yearProgress">Calculating year...</span>
+  <div id="screen">
+    <p class="line accent">Welcome to phadke.dev (v1.0.0)</p>
+    <p class="line muted">Type "help" or click a command below to explore. Use Tab to autocomplete.</p>
+
+    <div class="quick-chips" id="chips">
+      <button class="chip" data-cmd="help">help</button>
+      <button class="chip" data-cmd="about">about</button>
+      <button class="chip" data-cmd="projects">projects</button>
+      <button class="chip" data-cmd="ls">ls</button>
+      <button class="chip" data-cmd="contact">contact</button>
+      <button class="chip" data-cmd="clear">clear</button>
     </div>
 
-    <div class="bento">
-      <div class="panel">
-        <span class="label">Focus Session</span>
-        <div class="timer-display" id="timer">25:00</div>
-        <div class="controls">
-          <button class="primary" id="startBtn">Start</button>
-          <button id="resetBtn">Reset</button>
-          <button id="modeBtn">Switch to 5m Break</button>
-        </div>
-
-        <div class="quote-box">
-          <span class="label">Note to Self</span>
-          <blockquote id="quoteText"></blockquote>
-          <cite id="quoteAuthor"></cite>
-        </div>
-      </div>
-
-      <div class="panel">
-        <span class="label">Live Tech Reading (Hacker News Top 5)</span>
-        <ul class="story-list" id="stories">
-          <li>Loading current headlines...</li>
-        </ul>
-      </div>
+    <div id="command">
+      <span class="prompt-label"><span class="user">visitor@phadke.dev</span> <span class="path">~</span> $</span>
+      <input type="text" id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
     </div>
   </div>
 
   <script>
-    // 1. Year Progress Pill
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1);
-    const end = new Date(now.getFullYear() + 1, 0, 1);
-    const pct = (((now - start) / (end - start)) * 100).toFixed(1);
-    document.getElementById('yearProgress').textContent = `${now.getFullYear()} is ${pct}% complete`;
+    const screen = document.getElementById("screen");
+    const input = document.getElementById("input");
+    const commandRow = document.getElementById("command");
+    const history = [];
+    let historyIndex = 0;
 
-    // 2. Pomodoro Timer with Web Audio Chime
-    let isBreak = false;
-    let secondsLeft = 25 * 60;
-    let interval = null;
-    const timerEl = document.getElementById('timer');
-    const startBtn = document.getElementById('startBtn');
-    const modeBtn = document.getElementById('modeBtn');
+    // Customize your personal files and site data here
+    const FILES = {
+      "about.txt": "Hi! Welcome to phadke.dev — my personal corner of the web.\nI build clean software, experiment with web tools, and host projects on subdomains.",
+      "now.txt": "Currently exploring zero-build static web apps, DNS setups, and minimalist interfaces.",
+      "subdomains.txt": "phadke.dev       -> Main terminal index\nnotes.phadke.dev -> Technical notes & writing (coming soon)"
+    };
 
-    function renderTimer() {
-      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-      const s = String(secondsLeft % 60).padStart(2, '0');
-      timerEl.textContent = `${m}:${s}`;
-      document.title = interval ? `${m}:${s} — phadke.dev` : 'phadke.dev';
+    const COMMANDS = {
+      help: "Commands: about, projects, ls, cat <file>, contact, social, date, echo, clear",
+      about: FILES["about.txt"],
+      projects: [
+        "1. phadke.dev       — Zero-build interactive terminal homepage",
+        "2. Subdomain Lab    — Modular static apps hosted on GitHub Pages",
+        "3. CLI Utilities    — Lightweight developer scripts and tools"
+      ].join("\n"),
+      contact: "Email: hello@phadke.dev\nGitHub: https://github.com",
+      social: "GitHub:   https://github.com: https://linkedin.com"
+    };
+
+    function scrollToBottom() {
+      window.scrollTo(0, document.body.scrollHeight);
     }
 
-    function chime() {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(528, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.2);
+    function addLine(text, className = "line") {
+      const line = document.createElement("p");
+      line.className = className;
+      // Auto-link URLs
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      line.innerHTML = escaped.replace(
+        /(https?:\/\/[^\s]+)/g,
+        '<a href="$1" target="_blank" rel="noopener">$1</a>'
+      );
+      screen.insertBefore(line, commandRow);
+      scrollToBottom();
     }
 
-    startBtn.addEventListener('click', () => {
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-        startBtn.textContent = 'Resume';
-        renderTimer();
+    function addPrompt(cmdText) {
+      const line = document.createElement("p");
+      line.className = "line";
+      line.innerHTML = '<span class="user">visitor@phadke.dev</span> <span class="path">~</span> $ ';
+      const value = document.createElement("span");
+      value.textContent = cmdText;
+      line.appendChild(value);
+      screen.insertBefore(line, commandRow);
+    }
+
+    function runCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+
+      addPrompt(trimmed);
+      history.push(trimmed);
+      historyIndex = history.length;
+
+      const [cmd, ...args] = trimmed.split(/\s+/);
+      const argStr = args.join(" ");
+      const lower = cmd.toLowerCase();
+
+      if (lower === "clear") {
+        Array.from(screen.children).forEach((child) => {
+          if (child.id !== "command") child.remove();
+        });
         return;
       }
-      startBtn.textContent = 'Pause';
-      interval = setInterval(() => {
-        secondsLeft--;
-        renderTimer();
-        if (secondsLeft <= 0) {
-          clearInterval(interval);
-          interval = null;
-          startBtn.textContent = 'Start';
-          chime();
-        }
-      }, 1000);
-    });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      clearInterval(interval);
-      interval = null;
-      secondsLeft = (isBreak ? 5 : 25) * 60;
-      startBtn.textContent = 'Start';
-      renderTimer();
-    });
-
-    modeBtn.addEventListener('click', () => {
-      clearInterval(interval);
-      interval = null;
-      isBreak = !isBreak;
-      secondsLeft = (isBreak ? 5 : 25) * 60;
-      startBtn.textContent = 'Start';
-      modeBtn.textContent = isBreak ? 'Switch to 25m Focus' : 'Switch to 5m Break';
-      renderTimer();
-    });
-
-    // 3. Curated Reflection Prompt
-    const quotes = [
-      { q: "Simplicity is prerequisite for reliability.", a: "Edsger W. Dijkstra" },
-      { q: "What we observe is not nature itself, but nature exposed to our method of questioning.", a: "Werner Heisenberg" },
-      { q: "The details are not the details. They make the design.", a: "Charles Eames" },
-      { q: "Make it work, make it right, make it fast.", a: "Kent Beck" }
-    ];
-    const pick = quotes[Math.floor(Math.random() * quotes.length)];
-    document.getElementById('quoteText').textContent = `“${pick.q}”`;
-    document.getElementById('quoteAuthor').textContent = `— ${pick.a}`;
-
-    // 4. Live Hacker News Top 5
-    async function loadNews() {
-      const list = document.getElementById('stories');
-      try {
-        const res = await fetch('https://firebaseio.com');
-        const ids = (await res.json()).slice(0, 5);
-        const items = await Promise.all(
-          ids.map(id => fetch(`https://firebaseio.com{id}.json`).then(r => r.json()))
-        );
-        list.innerHTML = items.map(item => `
-          <li>
-            <a href="${item.url || `https://ycombinator.com{item.id}`}" target="_blank" rel="noopener">
-              ${item.title}
-            </a>
-            <div class="story-meta">${item.score} points &middot; by ${item.by}</div>
-          </li>
-        `).join('');
-      } catch {
-        list.innerHTML = '<li>Unable to load headlines right now.</li>';
+      if (lower === "ls") {
+        addLine(Object.keys(FILES).join("   "), "line accent");
+        return;
       }
+
+      if (lower === "cat") {
+        if (!argStr) {
+          addLine("Usage: cat <filename> (try: cat about.txt)");
+        } else if (FILES[argStr]) {
+          addLine(FILES[argStr]);
+        } else {
+          addLine(`cat: ${argStr}: No such file`);
+        }
+        return;
+      }
+
+      if (lower === "echo") {
+        addLine(argStr);
+        return;
+      }
+
+      if (lower === "date") {
+        addLine(new Date().toString());
+        return;
+      }
+
+      if (lower === "whoami") {
+        addLine("visitor@phadke.dev");
+        return;
+      }
+
+      if (COMMANDS[lower]) {
+        addLine(COMMANDS[lower]);
+        return;
+      }
+
+      addLine(`${cmd}: command not found. Type "help" for available commands.`, "line muted");
     }
-    loadNews();
+
+    // Click anywhere on screen to focus terminal input
+    screen.addEventListener("click", (e) => {
+      if (e.target.tagName !== "A" && e.target.tagName !== "BUTTON") {
+        input.focus();
+      }
+    });
+
+    // Clickable command chips
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runCommand(btn.dataset.cmd);
+        input.focus();
+      });
+    });
+
+    // Keyboard handling: Enter, Up/Down History, Tab Autocomplete
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        runCommand(input.value);
+        input.value = "";
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (historyIndex > 0) {
+          historyIndex -= 1;
+          input.value = history[historyIndex];
+        }
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (historyIndex < history.length - 1) {
+          historyIndex += 1;
+          input.value = history[historyIndex];
+        } else {
+          historyIndex = history.length;
+          input.value = "";
+        }
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        const val = input.value.trim();
+        const allCmds = [...Object.keys(COMMANDS), "ls", "cat", "echo", "date", "whoami", "clear"];
+        if (!val.includes(" ")) {
+          const match = allCmds.find((c) => c.startsWith(val.toLowerCase()));
+          if (match) input.value = match;
+        } else if (val.startsWith("cat ")) {
+          const partial = val.slice(4);
+          const fileMatch = Object.keys(FILES).find((f) => f.startsWith(partial));
+          if (fileMatch) input.value = "cat " + fileMatch;
+        }
+      }
+    });
+
+    input.focus();
   </script>
 </body>
 </html>
